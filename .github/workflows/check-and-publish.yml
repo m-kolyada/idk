@@ -1,0 +1,51 @@
+# Проверка и публикация сайта (задание 5).
+#
+# При каждом git push в main GitHub делает два шага по очереди:
+#   1. check  - запускает ./check.sh;
+#   2. publish - публикует сайт на GitHub Pages.
+# Шаг 2 ждёт шаг 1 (needs: check). Если check.sh сказал КРАСНОЕ,
+# шаг 2 не запускается, и на сайте остаётся старая версия.
+#
+# Чтобы это работало, в Settings -> Pages -> Source должно стоять
+# «GitHub Actions», а не «Deploy from a branch».
+
+name: Проверка и публикация
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Два push подряд не публикуются одновременно: второй ждёт первый.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Проверка check.sh
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Запускаю ./check.sh
+        run: ./check.sh
+
+  publish:
+    name: Публикация сайта
+    needs: check
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - id: deployment
+        uses: actions/deploy-pages@v4
