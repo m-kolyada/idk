@@ -12,21 +12,33 @@
             --card: #1e1e24; --accent: #7aa2f7; --ok: #4fc47f; --bad: #ff7a6b; }
   }
   * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
   body {
-    margin: 0; padding: 32px 16px 64px; background: var(--bg); color: var(--fg);
+    margin: 0; padding: 24px 16px 64px; background: var(--bg); color: var(--fg);
     font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    display: flex; justify-content: center;
   }
-  main { max-width: 44rem; width: 100%; }
   h1 { font-size: 1.6rem; line-height: 1.25; margin: 0 0 .4rem; }
-  h2 { font-size: 1.25rem; margin: 2rem 0 .75rem; }
   h3 { font-size: 1.05rem; margin: 0 0 .5rem; }
   p { margin: 0 0 .75rem; }
   .dim { color: var(--dim); }
   .small { font-size: .9rem; }
 
-  /* Переключатели: предметы и режим (теория / тест) */
-  nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 8px; }
+  /* Две колонки: слева навигация, справа содержимое */
+  .layout {
+    display: grid; grid-template-columns: 15rem minmax(0, 44rem);
+    gap: 32px; justify-content: center; align-items: start;
+  }
+  .nav { position: sticky; top: 24px; max-height: calc(100vh - 48px); overflow-y: auto; }
+
+  /* Телефон: одна колонка, навигация сверху строкой кнопок */
+  @media (max-width: 760px) {
+    .layout { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    .nav { position: static; max-height: none; }
+    .nav-gruppa { display: flex; flex-wrap: wrap; gap: 8px; }
+    .nav-gruppa button { display: inline-block; width: auto; margin: 0; }
+    .nav-temy, .nav-temy-zag { display: none; }
+  }
+
   button {
     font: inherit; color: var(--fg); background: var(--card);
     border: 1px solid var(--line); border-radius: 8px;
@@ -35,16 +47,55 @@
   button:hover { border-color: var(--accent); }
   button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
 
+  /* Левая навигация */
+  .nav-zagolovok {
+    font-size: .75rem; text-transform: uppercase; letter-spacing: .06em;
+    color: var(--dim); margin: 18px 0 6px;
+  }
+  .nav-zagolovok:first-child { margin-top: 0; }
+  .nav-gruppa button { display: block; width: 100%; text-align: left; margin-bottom: 6px; }
+  .nav-temy { list-style: none; margin: 0; padding: 0; }
+  .nav-temy a {
+    display: block; padding: 4px 8px; border-radius: 6px;
+    color: var(--fg); text-decoration: none; font-size: .9rem;
+  }
+  .nav-temy a:hover { background: var(--card); }
+  .nav-temy a.gotovo { color: var(--ok); }
+
   /* Карточка темы и карточка вопроса */
   .card {
     background: var(--card); border: 1px solid var(--line);
     border-radius: 10px; padding: 16px 18px; margin-bottom: 16px;
   }
+  .tema { scroll-margin-top: 24px; }
+  .tema.gotovo { border-color: var(--ok); }
+  .tema-niz {
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+    margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line);
+  }
+  .galochka { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+  .galochka input { width: 18px; height: 18px; accent-color: var(--ok); }
+  .ryad { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+
+  /* Формула «как в тетради»: шрифт с засечками, дробь столбиком, корень с чертой */
   .formula {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-family: "Cambria Math", Cambria, "Times New Roman", Times, serif;
+    font-size: 1.2rem; line-height: 1.5;
     background: var(--bg); border: 1px solid var(--line); border-radius: 6px;
-    padding: 6px 10px; margin: 0 0 6px; display: block;
-    overflow-x: auto; white-space: nowrap;
+    padding: 8px 12px; margin: 0 0 6px; overflow-x: auto; white-space: pre;
+  }
+  .drob {
+    display: inline-flex; flex-direction: column; vertical-align: middle;
+    text-align: center; margin: 0 .15em; line-height: 1.25;
+  }
+  .drob > span:first-child { border-bottom: 1px solid currentColor; padding: 0 .2em .05em; }
+  .drob > span:last-child { padding: .05em .2em 0; }
+  .koren { white-space: nowrap; }
+  .koren .pod { border-top: 1px solid currentColor; padding: 0 .15em; }
+  sup, sub { font-size: .7em; line-height: 0; }
+  .skryto {
+    display: block; width: 100%; text-align: left; margin: 0 0 6px;
+    color: var(--dim); border-style: dashed;
   }
   .formula-slovami { margin: 0 0 12px; }
   ol.steps { margin: 0; padding-left: 1.3rem; }
@@ -56,29 +107,22 @@
   .razbor { margin-top: 12px; border-left: 3px solid var(--accent); padding-left: 12px; }
   .verno { color: var(--ok); font-weight: 600; }
   .neverno { color: var(--bad); font-weight: 600; }
-
-  textarea {
-    width: 100%; min-height: 8rem; font: inherit; color: var(--fg);
-    background: var(--bg); border: 1px solid var(--line);
-    border-radius: 8px; padding: 10px; resize: vertical;
-  }
 </style>
 </head>
 <body>
-<main>
+<div class="layout">
 
-  <h1>Подготовка к НМТ</h1>
-  <p class="dim">Формулы и правила — чтобы переписать в тетрадь. Гайды — как решать по шагам. Тест — чтобы проверить, что навык появился.</p>
+  <!-- Слева: навигация. Скрипт вставляет сюда предметы, разделы и темы -->
+  <nav class="nav" id="nav" aria-label="Навигация"></nav>
 
-  <!-- Сюда скрипт вставляет кнопки предметов -->
-  <nav id="nav-predmety"></nav>
-  <!-- Сюда скрипт вставляет кнопки «Теория» / «Тест» -->
-  <nav id="nav-rezhim"></nav>
+  <main>
+    <h1>Подготовка к НМТ</h1>
+    <p class="dim">Формулы и правила — чтобы переписать в тетрадь. Гайды — как решать по шагам. Тест — чтобы проверить, что навык появился.</p>
+    <!-- Сюда скрипт вставляет содержимое выбранного предмета -->
+    <div id="soderzhimoe"></div>
+  </main>
 
-  <!-- Сюда скрипт вставляет содержимое выбранного предмета -->
-  <div id="soderzhimoe"></div>
-
-</main>
+</div>
 
 <script>
 /* ======================================================================
@@ -90,6 +134,14 @@
 
    Формат темы:   { nazvanie, formuly: [{ znak, slovami }], kakReshat: [строки] }
    Формат вопроса:{ tema, vopros, varianty: [строки], pravilnyi: номер с 0, razbor }
+
+   Запись «как в тетради» — для предметов с tetrad: true:
+     {a // b}   дробь: a над чертой, b под ней
+     a^{2}      степень, верхний индекс
+     a_{1}      нижний индекс
+     √{x}       корень с чертой над подкоренным выражением
+   Их можно вкладывать друг в друга: {−b ± √{D} // 2a}.
+   Латинские буквы сами становятся курсивом, sin, cos, tg, log — прямыми.
    ====================================================================== */
 
 const PREDMETY = [
@@ -97,14 +149,15 @@ const PREDMETY = [
   {
     id: "matematika",
     nazvanie: "Математика",
+    tetrad: true,
     temy: [
       {
         nazvanie: "Дроби и пропорции",
         formuly: [
-          { znak: "a/b + c/d = (a·d + c·b) / (b·d)", slovami: "Складывать можно только одинаковые доли: сначала общий знаменатель." },
-          { znak: "a/b · c/d = (a·c) / (b·d)", slovami: "Умножаем числитель на числитель, знаменатель на знаменатель." },
-          { znak: "a/b : c/d = a/b · d/c", slovami: "Деление — это умножение на перевёрнутую дробь." },
-          { znak: "a/b = c/d  ⟹  a·d = b·c", slovami: "Главное свойство пропорции: произведение крест-накрест равно." }
+          { znak: "{a // b} + {c // d} = {a·d + c·b // b·d}", slovami: "Складывать можно только одинаковые доли: сначала общий знаменатель." },
+          { znak: "{a // b} · {c // d} = {a·c // b·d}", slovami: "Умножаем числитель на числитель, знаменатель на знаменатель." },
+          { znak: "{a // b} : {c // d} = {a // b} · {d // c}", slovami: "Деление — это умножение на перевёрнутую дробь." },
+          { znak: "{a // b} = {c // d}   ⟹   a·d = b·c", slovami: "Главное свойство пропорции: произведение крест-накрест равно." }
         ],
         kakReshat: [
           "Нашёл пропорцию — сразу перемножай крест-накрест, получится обычное уравнение.",
@@ -116,10 +169,10 @@ const PREDMETY = [
       {
         nazvanie: "Проценты",
         formuly: [
-          { znak: "p% от a  =  a · p/100", slovami: "Процент — это сотая часть. 15% = 0,15." },
-          { znak: "рост на p%:  a · (1 + p/100)", slovami: "Подорожало на 20% → умножаем на 1,2." },
-          { znak: "спад на p%:  a · (1 − p/100)", slovami: "Подешевело на 20% → умножаем на 0,8." },
-          { znak: "сколько процентов b от a:  (b / a) · 100%", slovami: "Делим часть на целое и умножаем на 100." }
+          { znak: "p% от a  =  a · {p // 100}", slovami: "Процент — это сотая часть. 15% = 0,15." },
+          { znak: "рост на p%:   a · (1 + {p // 100})", slovami: "Подорожало на 20% → умножаем на 1,2." },
+          { znak: "спад на p%:   a · (1 − {p // 100})", slovami: "Подешевело на 20% → умножаем на 0,8." },
+          { znak: "сколько процентов b от a:   {b // a} · 100%", slovami: "Делим часть на целое и умножаем на 100." }
         ],
         kakReshat: [
           "Найди, что здесь целое (100%) — это самая частая ошибка в задачах на проценты.",
@@ -131,30 +184,30 @@ const PREDMETY = [
       {
         nazvanie: "Степени и корни",
         formuly: [
-          { znak: "aᵐ · aⁿ = aᵐ⁺ⁿ", slovami: "Одинаковые основания при умножении — показатели складываются." },
-          { znak: "aᵐ : aⁿ = aᵐ⁻ⁿ", slovami: "При делении — вычитаются." },
-          { znak: "(aᵐ)ⁿ = aᵐ·ⁿ", slovami: "Степень от степени — показатели умножаются." },
-          { znak: "a⁻ⁿ = 1 / aⁿ,   a⁰ = 1", slovami: "Минус в показателе переворачивает дробь." },
-          { znak: "√(a·b) = √a · √b", slovami: "Корень разбивается на множители — так выносят из-под корня." }
+          { znak: "a^{m} · a^{n} = a^{m + n}", slovami: "Одинаковые основания при умножении — показатели складываются." },
+          { znak: "a^{m} : a^{n} = a^{m − n}", slovami: "При делении — вычитаются." },
+          { znak: "(a^{m})^{n} = a^{m·n}", slovami: "Степень от степени — показатели умножаются." },
+          { znak: "a^{−n} = {1 // a^{n}},     a^{0} = 1", slovami: "Минус в показателе переворачивает дробь." },
+          { znak: "√{a·b} = √{a} · √{b}", slovami: "Корень разбивается на множители — так выносят из-под корня." }
         ],
         kakReshat: [
-          "Приведи все числа к одному основанию: 8 = 2³, 27 = 3³, 0,25 = 2⁻².",
+          "Приведи все числа к одному основанию: 8 = 2³, 27 = 3³, 0,25 = 2^{−2}.",
           "Собери показатели по правилам выше — получится одна степень.",
-          "Под корнем ищи полный квадрат-множитель: 50 = 25·2, значит √50 = 5√2.",
+          "Под корнем ищи полный квадрат-множитель: 50 = 25·2, значит √{50} = 5√{2}.",
           "Проверь на маленьких числах, если забыл правило: 2²·2³ = 4·8 = 32 = 2⁵."
         ]
       },
       {
         nazvanie: "Формулы сокращённого умножения",
         formuly: [
-          { znak: "(a + b)² = a² + 2ab + b²", slovami: "Квадрат суммы. Средний член 2ab забывают чаще всего." },
-          { znak: "(a − b)² = a² − 2ab + b²", slovami: "Квадрат разности." },
-          { znak: "a² − b² = (a − b)(a + b)", slovami: "Разность квадратов — главный ускоритель вычислений." },
-          { znak: "a³ ± b³ = (a ± b)(a² ∓ ab + b²)", slovami: "Сумма и разность кубов." }
+          { znak: "(a + b)^{2} = a^{2} + 2ab + b^{2}", slovami: "Квадрат суммы. Средний член 2ab забывают чаще всего." },
+          { znak: "(a − b)^{2} = a^{2} − 2ab + b^{2}", slovami: "Квадрат разности." },
+          { znak: "a^{2} − b^{2} = (a − b)(a + b)", slovami: "Разность квадратов — главный ускоритель вычислений." },
+          { znak: "a^{3} ± b^{3} = (a ± b)(a^{2} ∓ ab + b^{2})", slovami: "Сумма и разность кубов." }
         ],
         kakReshat: [
-          "Увидел два квадрата с минусом — сразу раскладывай на (a−b)(a+b).",
-          "Числа вида 17² − 13² не считай в лоб: (17−13)(17+13) = 4·30 = 120.",
+          "Увидел два квадрата с минусом — сразу раскладывай на (a − b)(a + b).",
+          "Числа вида 17² − 13² не считай в лоб: (17 − 13)(17 + 13) = 4·30 = 120.",
           "В дробях разложи числитель и знаменатель — почти всегда что-то сократится.",
           "После раскрытия скобок сверь количество слагаемых: у квадрата суммы их три."
         ]
@@ -162,10 +215,10 @@ const PREDMETY = [
       {
         nazvanie: "Линейные и квадратные уравнения",
         formuly: [
-          { znak: "ax + b = 0  ⟹  x = −b / a", slovami: "Линейное уравнение: одно решение." },
-          { znak: "D = b² − 4ac", slovami: "Дискриминант. D > 0 — два корня, D = 0 — один, D < 0 — корней нет." },
-          { znak: "x = (−b ± √D) / (2a)", slovami: "Корни квадратного уравнения." },
-          { znak: "x₁ + x₂ = −b/a,   x₁ · x₂ = c/a", slovami: "Теорема Виета: быстрый подбор корней." }
+          { znak: "ax + b = 0   ⟹   x = −{b // a}", slovami: "Линейное уравнение: одно решение." },
+          { znak: "D = b^{2} − 4ac", slovami: "Дискриминант. D > 0 — два корня, D = 0 — один, D < 0 — корней нет." },
+          { znak: "x = {−b ± √{D} // 2a}", slovami: "Корни квадратного уравнения." },
+          { znak: "x_{1} + x_{2} = −{b // a},     x_{1} · x_{2} = {c // a}", slovami: "Теорема Виета: быстрый подбор корней." }
         ],
         kakReshat: [
           "Приведи уравнение к виду ax² + bx + c = 0: всё в левую часть, справа ноль.",
@@ -177,11 +230,11 @@ const PREDMETY = [
       {
         nazvanie: "Геометрия: площади и Пифагор",
         formuly: [
-          { znak: "a² + b² = c²", slovami: "Теорема Пифагора: c — гипотенуза, против прямого угла." },
-          { znak: "S прямоугольника = a · b", slovami: "Сторона на сторону." },
-          { znak: "S треугольника = (a · h) / 2", slovami: "Основание на высоту, делить на два." },
-          { znak: "S круга = π r²,   C = 2π r", slovami: "Площадь круга и длина окружности." },
-          { znak: "S трапеции = ((a + b) / 2) · h", slovami: "Полусумма оснований на высоту." }
+          { znak: "a^{2} + b^{2} = c^{2}", slovami: "Теорема Пифагора: c — гипотенуза, против прямого угла." },
+          { znak: "S_{прямоугольника} = a · b", slovami: "Сторона на сторону." },
+          { znak: "S_{треугольника} = {a · h // 2}", slovami: "Основание на высоту, делить на два." },
+          { znak: "S_{круга} = πr^{2},     C = 2πr", slovami: "Площадь круга и длина окружности." },
+          { znak: "S_{трапеции} = {a + b // 2} · h", slovami: "Полусумма оснований на высоту." }
         ],
         kakReshat: [
           "Нарисуй фигуру и подпиши на рисунке всё, что дано — без рисунка теряются данные.",
@@ -193,14 +246,14 @@ const PREDMETY = [
       {
         nazvanie: "Прогрессии",
         formuly: [
-          { znak: "aₙ = a₁ + (n − 1)d", slovami: "Арифметическая: каждый следующий больше на d." },
-          { znak: "Sₙ = ((a₁ + aₙ) / 2) · n", slovami: "Сумма первых n членов арифметической прогрессии." },
-          { znak: "bₙ = b₁ · qⁿ⁻¹", slovami: "Геометрическая: каждый следующий в q раз больше." },
-          { znak: "Sₙ = b₁ · (qⁿ − 1) / (q − 1)", slovami: "Сумма геометрической прогрессии при q ≠ 1." }
+          { znak: "a_{n} = a_{1} + (n − 1)d", slovami: "Арифметическая: каждый следующий больше на d." },
+          { znak: "S_{n} = {a_{1} + a_{n} // 2} · n", slovami: "Сумма первых n членов арифметической прогрессии." },
+          { znak: "b_{n} = b_{1} · q^{n − 1}", slovami: "Геометрическая: каждый следующий в q раз больше." },
+          { znak: "S_{n} = {b_{1}(q^{n} − 1) // q − 1}", slovami: "Сумма геометрической прогрессии при q ≠ 1." }
         ],
         kakReshat: [
           "Определи тип: разница одинаковая — арифметическая, отношение одинаковое — геометрическая.",
-          "Выпиши a₁ (или b₁), d (или q) и номер n, который просят.",
+          "Выпиши a_{1} (или b_{1}), d (или q) и номер n, который просят.",
           "Подставь в формулу n-го члена; внимательно с (n − 1), а не n.",
           "Проверь на первых двух-трёх членах, что твоя d или q действительно такая."
         ]
@@ -208,11 +261,11 @@ const PREDMETY = [
       {
         nazvanie: "Тригонометрия и логарифмы",
         formuly: [
-          { znak: "sin²α + cos²α = 1", slovami: "Основное тригонометрическое тождество." },
-          { znak: "tg α = sin α / cos α", slovami: "Тангенс через синус и косинус." },
-          { znak: "sin 30° = 1/2,  sin 45° = √2/2,  sin 60° = √3/2", slovami: "Табличные значения. Косинусы — те же, но в обратном порядке." },
-          { znak: "log_a b = c  ⟺  aᶜ = b", slovami: "Логарифм — это показатель степени, и всё." },
-          { znak: "log_a(xy) = log_a x + log_a y", slovami: "Умножение внутри — сложение логарифмов." }
+          { znak: "sin^{2}α + cos^{2}α = 1", slovami: "Основное тригонометрическое тождество." },
+          { znak: "tg α = {sin α // cos α}", slovami: "Тангенс через синус и косинус." },
+          { znak: "sin 30° = {1 // 2},    sin 45° = {√{2} // 2},    sin 60° = {√{3} // 2}", slovami: "Табличные значения. Косинусы — те же, но в обратном порядке." },
+          { znak: "log_{a} b = c   ⟺   a^{c} = b", slovami: "Логарифм — это показатель степени, и всё." },
+          { znak: "log_{a}(xy) = log_{a} x + log_{a} y", slovami: "Умножение внутри — сложение логарифмов." }
         ],
         kakReshat: [
           "Логарифм читай вопросом: «в какую степень возвести основание, чтобы получить число?»",
@@ -227,7 +280,7 @@ const PREDMETY = [
         varianty: ["36", "24", "32", "40"], pravilnyi: 0,
         razbor: "15% = 0,15. Значит 240 · 0,15 = 36. Проверка: 10% это 24, ещё 5% это 12, вместе 36." },
 
-      { tema: "Дроби и пропорции", vopros: "Найди x из пропорции 3/4 = x/20.",
+      { tema: "Дроби и пропорции", vopros: "Найди x из пропорции {3 // 4} = {x // 20}.",
         varianty: ["12", "15", "16", "18"], pravilnyi: 1,
         razbor: "Крест-накрест: 3 · 20 = 4 · x, то есть 60 = 4x, значит x = 15." },
 
@@ -239,9 +292,9 @@ const PREDMETY = [
         varianty: ["2⁷ = 128", "2¹² = 4096", "4⁷", "2⁵ = 32"], pravilnyi: 0,
         razbor: "Основания одинаковые — показатели складываются: 3 + 4 = 7, значит 2⁷ = 128." },
 
-      { tema: "Степени и корни", vopros: "Упрости √50.",
-        varianty: ["25√2", "5√2", "2√5", "10√5"], pravilnyi: 1,
-        razbor: "50 = 25 · 2, а √25 = 5. Выносим: √50 = 5√2." },
+      { tema: "Степени и корни", vopros: "Упрости √{50}.",
+        varianty: ["25√{2}", "5√{2}", "2√{5}", "10√{5}"], pravilnyi: 1,
+        razbor: "50 = 25 · 2, а √{25} = 5. Выносим: √{50} = 5√{2}." },
 
       { tema: "Линейные и квадратные уравнения", vopros: "Корни уравнения x² − 5x + 6 = 0:",
         varianty: ["1 и 6", "−2 и −3", "2 и 3", "корней нет"], pravilnyi: 2,
@@ -252,24 +305,24 @@ const PREDMETY = [
         razbor: "Раскрываем: 5x − 10 = 3x + 4. Переносим: 2x = 14, значит x = 7." },
 
       { tema: "Геометрия: площади и Пифагор", vopros: "Катеты прямоугольного треугольника 6 и 8. Чему равна гипотенуза?",
-        varianty: ["10", "12", "14", "√48"], pravilnyi: 0,
-        razbor: "По Пифагору: 6² + 8² = 36 + 64 = 100, значит c = √100 = 10." },
+        varianty: ["10", "12", "14", "√{48}"], pravilnyi: 0,
+        razbor: "По Пифагору: 6² + 8² = 36 + 64 = 100, значит c = √{100} = 10." },
 
       { tema: "Геометрия: площади и Пифагор", vopros: "Площадь круга радиусом 3 равна:",
         varianty: ["6π", "9π", "3π", "12π"], pravilnyi: 1,
         razbor: "S = πr² = π · 3² = 9π. Длина окружности была бы 2πr = 6π — их часто путают." },
 
-      { tema: "Прогрессии", vopros: "Арифметическая прогрессия: a₁ = 4, d = 3. Чему равен a₁₀?",
+      { tema: "Прогрессии", vopros: "Арифметическая прогрессия: a_{1} = 4, d = 3. Чему равен a_{10}?",
         varianty: ["34", "31", "30", "37"], pravilnyi: 1,
-        razbor: "aₙ = a₁ + (n − 1)d = 4 + 9 · 3 = 31. Девять шагов, а не десять — это и есть (n − 1)." },
+        razbor: "a_{n} = a_{1} + (n − 1)d = 4 + 9 · 3 = 31. Девять шагов, а не десять — это и есть (n − 1)." },
 
-      { tema: "Тригонометрия и логарифмы", vopros: "Чему равен log₂ 8?",
+      { tema: "Тригонометрия и логарифмы", vopros: "Чему равен log_{2} 8?",
         varianty: ["2", "3", "4", "8"], pravilnyi: 1,
         razbor: "Вопрос такой: в какую степень возвести 2, чтобы вышло 8? 2³ = 8, значит ответ 3." },
 
       { tema: "Тригонометрия и логарифмы", vopros: "Чему равен sin 30°?",
-        varianty: ["1/2", "√2/2", "√3/2", "1"], pravilnyi: 0,
-        razbor: "Табличное значение: sin 30° = 1/2. А cos 30° = √3/2 — их путают местами." },
+        varianty: ["{1 // 2}", "{√{2} // 2}", "{√{3} // 2}", "1"], pravilnyi: 0,
+        razbor: "Табличное значение: sin 30° = {1 // 2}. А cos 30° = {√{3} // 2} — их путают местами." },
 
       { tema: "Проценты", vopros: "Товар подешевел на 20%, потом подорожал на 20%. Что с ценой?",
         varianty: ["та же", "на 4% меньше", "на 4% больше", "на 2% меньше"], pravilnyi: 1,
@@ -297,63 +350,146 @@ const PREDMETY = [
 let predmetId = PREDMETY[0].id;
 let rezhim = "teoriya";          // "teoriya" или "test"
 let otvety = {};                 // номер вопроса -> номер выбранного варианта
+let filtrTema = null;            // название темы, если тест только по ней
+let pamyat = false;              // режим «Проверь память»: формулы скрыты
+let otkryto = {};                // какие скрытые формулы уже открыты: "тема-формула" -> true
+
+// Эти слова в формулах пишутся прямо, а не курсивом — как в учебнике
+const FUNKCII = ["sin", "cos", "tg", "ctg", "log", "lg", "ln"];
 
 // Безопасный текст: чтобы данные не ломали вёрстку
 function tekst(s) {
   return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
+// Запись «как в тетради»: дробь столбиком, степени и индексы на своём месте,
+// корень с чертой, буквы-переменные курсивом
+function tetrad(s) {
+  let h = tekst(s).replace(/&[a-z]+;|[A-Za-z]+/g, function (slovo) {
+    if (slovo[0] === "&" || FUNKCII.includes(slovo)) { return slovo; }
+    return "<i>" + slovo + "</i>";
+  });
+  // Сначала заменяем самые внутренние скобки, потом внешние — так работает вложение
+  let bylo;
+  do {
+    bylo = h;
+    h = h.replace(/\^\{([^{}]*)\}/g, "<sup>$1</sup>")
+         .replace(/_\{([^{}]*)\}/g, "<sub>$1</sub>")
+         .replace(/√\{([^{}]*)\}/g, '<span class="koren">√<span class="pod">$1</span></span>')
+         .replace(/\{([^{}]*?)\s*\/\/\s*([^{}]*)\}/g, '<span class="drob"><span>$1</span><span>$2</span></span>');
+  } while (h !== bylo);
+  return h;
+}
+
+// Текст из данных: у предметов с формулами — запись «как в тетради», у остальных — как есть
+function zapis(s, p) {
+  return p.tetrad ? tetrad(s) : tekst(s);
+}
+
 function tekushchiyPredmet() {
   return PREDMETY.find(function (p) { return p.id === predmetId; });
 }
 
-// Кнопки предметов
-function narisuyNavPredmety() {
-  document.getElementById("nav-predmety").innerHTML = PREDMETY.map(function (p) {
-    return '<button data-predmet="' + p.id + '" aria-pressed="' + (p.id === predmetId) + '">' +
-           tekst(p.nazvanie) + '</button>';
-  }).join("");
+// Хранилище браузера. Если оно недоступно — страница всё равно работает.
+function chitat(klyuch, zapas) {
+  try {
+    const v = localStorage.getItem(klyuch);
+    return v === null ? zapas : JSON.parse(v);
+  } catch (e) { return zapas; }
 }
 
-// Кнопки «Теория» / «Тест»
-function narisuyNavRezhim() {
-  const t = tekushchiyPredmet();
-  document.getElementById("nav-rezhim").innerHTML =
-    '<button data-rezhim="teoriya" aria-pressed="' + (rezhim === "teoriya") + '">Формулы и правила (' + t.temy.length + ')</button>' +
-    '<button data-rezhim="test" aria-pressed="' + (rezhim === "test") + '">Тест (' + t.test.length + ')</button>';
+function sohranit(klyuch, znachenie) {
+  try { localStorage.setItem(klyuch, JSON.stringify(znachenie)); } catch (e) { /* ничего */ }
 }
 
-// Раздел «Формулы и правила»: формула, что она значит словами, и шаги решения
+// Какие темы уже переписаны в тетрадь (только те, что ещё есть в данных)
+function perepisano(p) {
+  return chitat("perepisano-" + p.id, []).filter(function (nazvanie) {
+    return p.temy.some(function (t) { return t.nazvanie === nazvanie; });
+  });
+}
+
+// Левая навигация: предметы, разделы и список тем со ссылками
+function narisuyNav() {
+  const p = tekushchiyPredmet();
+
+  let h = '<p class="nav-zagolovok">Предмет</p><div class="nav-gruppa">' +
+    PREDMETY.map(function (pr) {
+      return '<button data-predmet="' + pr.id + '" aria-pressed="' + (pr.id === predmetId) + '">' +
+             tekst(pr.nazvanie) + '</button>';
+    }).join("") + '</div>';
+
+  h += '<p class="nav-zagolovok">Раздел</p><div class="nav-gruppa">' +
+    '<button data-rezhim="teoriya" aria-pressed="' + (rezhim === "teoriya") + '">Формулы и правила (' + p.temy.length + ')</button>' +
+    '<button data-rezhim="test" aria-pressed="' + (rezhim === "test") + '">Тест (' + p.test.length + ')</button>' +
+    '</div>';
+
+  if (rezhim === "teoriya" && p.temy.length > 0) {
+    const gotovo = perepisano(p);
+    h += '<p class="nav-zagolovok nav-temy-zag">Темы</p><ul class="nav-temy">' +
+      p.temy.map(function (tema, i) {
+        const est = gotovo.includes(tema.nazvanie);
+        return '<li><a href="#tema-' + i + '"' + (est ? ' class="gotovo"' : '') + '>' +
+               (est ? '✔ ' : '') + tekst(tema.nazvanie) + '</a></li>';
+      }).join("") + '</ul>';
+  }
+
+  document.getElementById("nav").innerHTML = h;
+}
+
+// Раздел «Формулы и правила»: панель режима, затем карточки тем
 function teoriyaHTML(p) {
   if (p.temy.length === 0) {
     return '<div class="card"><p>По предмету «' + tekst(p.nazvanie) + '» формул пока нет.</p>' +
            '<p class="dim small">Это заготовка. Темы добавляются в список PREDMETY в начале файла — ' +
            'в поле "temy" этого предмета, в том же формате, что у математики.</p></div>';
   }
-  return p.temy.map(function (tema) {
-    const formuly = tema.formuly.map(function (f) {
-      return '<code class="formula">' + tekst(f.znak) + '</code>' +
-             '<p class="formula-slovami small dim">' + tekst(f.slovami) + '</p>';
+
+  const gotovo = perepisano(p);
+  const podskazka = pamyat
+    ? 'Формулы скрыты. Прочитай описание, вспомни формулу, запиши на черновике — потом нажми и сверься.'
+    : 'Формулы записаны так, как их пишут в тетради: дробь столбиком, степень сверху. Переписал тему — поставь галочку внизу карточки.';
+
+  const panel = '<div class="card">' +
+      '<div class="ryad">' +
+        '<button data-pamyat="off" aria-pressed="' + !pamyat + '">Читать</button>' +
+        '<button data-pamyat="on" aria-pressed="' + pamyat + '">Проверь память</button>' +
+      '</div>' +
+      '<p class="small dim">' + podskazka + '</p>' +
+    '</div>';
+
+  const kartochki = p.temy.map(function (tema, i) {
+    const formuly = tema.formuly.map(function (f, j) {
+      const klyuch = i + "-" + j;
+      const vid = (pamyat && !otkryto[klyuch])
+        ? '<button class="skryto" data-pokazat="' + klyuch + '">Нажми, чтобы показать формулу</button>'
+        : '<div class="formula">' + zapis(f.znak, p) + '</div>';
+      return vid + '<p class="formula-slovami small dim">' + zapis(f.slovami, p) + '</p>';
     }).join("");
+
     const shagi = tema.kakReshat.map(function (s) {
-      return '<li>' + tekst(s) + '</li>';
+      return '<li>' + zapis(s, p) + '</li>';
     }).join("");
-    return '<section class="card">' +
+
+    const est = gotovo.includes(tema.nazvanie);
+    const voprosov = p.test.filter(function (v) { return v.tema === tema.nazvanie; }).length;
+    const knopkaTesta = voprosov > 0
+      ? '<button data-test-tema="' + i + '">Тест по теме (' + voprosov + ')</button>'
+      : '';
+
+    return '<section class="card tema' + (est ? ' gotovo' : '') + '" id="tema-' + i + '">' +
              '<h3>' + tekst(tema.nazvanie) + '</h3>' +
              formuly +
              '<p class="small"><strong>Как решать</strong></p>' +
              '<ol class="steps small">' + shagi + '</ol>' +
+             '<div class="tema-niz">' +
+               '<label class="galochka"><input type="checkbox" data-perepisal="' + i + '"' + (est ? ' checked' : '') + '> Переписал в тетрадь</label>' +
+               knopkaTesta +
+             '</div>' +
            '</section>';
-  }).join("") + zapisiHTML();
-}
+  }).join("");
 
-// Место для своих записей: формулы переписываешь в тетрадь, а сюда — свои слова
-function zapisiHTML() {
-  return '<section class="card">' +
-           '<h3>Мои записи по предмету</h3>' +
-           '<p class="small dim">Выпиши своими словами то, что забывается. Текст остаётся в этом браузере.</p>' +
-           '<textarea id="zapisi" placeholder="Например: в (a+b)² я забываю средний член 2ab."></textarea>' +
-         '</section>';
+  return panel + kartochki;
 }
 
 // Тест: вопрос, варианты, после ответа — разбор решения
@@ -363,18 +499,32 @@ function testHTML(p) {
            '<p class="dim small">Вопросы добавляются в поле "test" этого предмета в списке PREDMETY.</p></div>';
   }
 
-  const vsego = p.test.length;
+  // Номера вопросов — по общему списку, чтобы ответы не путались при фильтре по теме
+  const nomera = [];
+  p.test.forEach(function (v, i) {
+    if (!filtrTema || v.tema === filtrTema) { nomera.push(i); }
+  });
+
+  const vsego = nomera.length;
   let verno = 0;
-  for (const nomer in otvety) {
-    if (p.test[nomer] && otvety[nomer] === p.test[nomer].pravilnyi) { verno++; }
-  }
-  const otvecheno = Object.keys(otvety).length;
+  let otvecheno = 0;
+  nomera.forEach(function (i) {
+    if (otvety[i] !== undefined) {
+      otvecheno++;
+      if (otvety[i] === p.test[i].pravilnyi) { verno++; }
+    }
+  });
+
+  const filtr = filtrTema
+    ? '<p class="small">Только тема «' + tekst(filtrTema) + '». <button data-vse-temy="1">Показать все вопросы</button></p>'
+    : '';
 
   const schet = '<div class="card"><p><strong>Отвечено: ' + otvecheno + ' из ' + vsego +
-                '. Верно: ' + verno + '.</strong></p>' +
+                '. Верно: ' + verno + '.</strong></p>' + filtr +
                 '<button id="sbros">Начать тест заново</button></div>';
 
-  const voprosy = p.test.map(function (v, i) {
+  const voprosy = nomera.map(function (i, k) {
+    const v = p.test[i];
     const vybran = otvety[i];
     const estOtvet = (vybran !== undefined);
 
@@ -384,20 +534,20 @@ function testHTML(p) {
       if (estOtvet && j === vybran && j !== v.pravilnyi) { metka = " ✘"; }
       const nazhata = (estOtvet && j === vybran);
       return '<button data-vopros="' + i + '" data-variant="' + j + '" aria-pressed="' + nazhata + '">' +
-             tekst(text) + metka + '</button>';
+             zapis(text, p) + metka + '</button>';
     }).join("");
 
     let razbor = "";
     if (estOtvet) {
       const itog = (vybran === v.pravilnyi)
         ? '<span class="verno">Верно.</span>'
-        : '<span class="neverno">Неверно.</span> Правильный ответ: ' + tekst(v.varianty[v.pravilnyi]) + '.';
-      razbor = '<div class="razbor small"><p>' + itog + '</p><p>' + tekst(v.razbor) + '</p></div>';
+        : '<span class="neverno">Неверно.</span> Правильный ответ: ' + zapis(v.varianty[v.pravilnyi], p) + '.';
+      razbor = '<div class="razbor small"><p>' + itog + '</p><p>' + zapis(v.razbor, p) + '</p></div>';
     }
 
     return '<section class="card">' +
-             '<p class="small dim">Вопрос ' + (i + 1) + ' из ' + vsego + ' · ' + tekst(v.tema) + '</p>' +
-             '<p><strong>' + tekst(v.vopros) + '</strong></p>' +
+             '<p class="small dim">Вопрос ' + (k + 1) + ' из ' + vsego + ' · ' + tekst(v.tema) + '</p>' +
+             '<p><strong>' + zapis(v.vopros, p) + '</strong></p>' +
              '<div class="varianty">' + varianty + '</div>' +
              razbor +
            '</section>';
@@ -408,43 +558,63 @@ function testHTML(p) {
 
 function narisuy() {
   const p = tekushchiyPredmet();
-  narisuyNavPredmety();
-  narisuyNavRezhim();
+  narisuyNav();
   document.getElementById("soderzhimoe").innerHTML =
     (rezhim === "teoriya") ? teoriyaHTML(p) : testHTML(p);
-  if (rezhim === "teoriya") { podklyuchiZapisi(p); }
-}
-
-// Записи храним в браузере. Если хранилище недоступно — страница всё равно работает.
-function podklyuchiZapisi(p) {
-  const pole = document.getElementById("zapisi");
-  if (!pole) { return; }
-  const klyuch = "zapisi-" + p.id;
-  try { pole.value = localStorage.getItem(klyuch) || ""; } catch (e) { /* ничего */ }
-  pole.addEventListener("input", function () {
-    try { localStorage.setItem(klyuch, pole.value); } catch (e) { /* ничего */ }
-  });
 }
 
 // Один обработчик на все кнопки страницы
 document.addEventListener("click", function (e) {
   const knopka = e.target.closest("button");
   if (!knopka) { return; }
+  const d = knopka.dataset;
+  const p = tekushchiyPredmet();
 
-  if (knopka.dataset.predmet) {
-    predmetId = knopka.dataset.predmet;
+  if (d.predmet) {
+    predmetId = d.predmet;
     otvety = {};
+    filtrTema = null;
+    pamyat = false;
+    otkryto = {};
     narisuy();
-  } else if (knopka.dataset.rezhim) {
-    rezhim = knopka.dataset.rezhim;
+  } else if (d.rezhim) {
+    rezhim = d.rezhim;
+    filtrTema = null;
     narisuy();
-  } else if (knopka.dataset.vopros) {
-    otvety[knopka.dataset.vopros] = Number(knopka.dataset.variant);
+  } else if (d.vopros) {
+    otvety[d.vopros] = Number(d.variant);
+    narisuy();
+  } else if (d.pamyat) {
+    pamyat = (d.pamyat === "on");
+    otkryto = {};
+    narisuy();
+  } else if (d.pokazat) {
+    otkryto[d.pokazat] = true;
+    narisuy();
+  } else if (d.testTema) {
+    filtrTema = p.temy[Number(d.testTema)].nazvanie;
+    rezhim = "test";
+    narisuy();
+    window.scrollTo(0, 0);
+  } else if (d.vseTemy) {
+    filtrTema = null;
     narisuy();
   } else if (knopka.id === "sbros") {
     otvety = {};
     narisuy();
   }
+});
+
+// Галочка «Переписал в тетрадь»
+document.addEventListener("change", function (e) {
+  const pole = e.target;
+  if (!pole.dataset || pole.dataset.perepisal === undefined) { return; }
+  const p = tekushchiyPredmet();
+  const nazvanie = p.temy[Number(pole.dataset.perepisal)].nazvanie;
+  const spisok = perepisano(p).filter(function (n) { return n !== nazvanie; });
+  if (pole.checked) { spisok.push(nazvanie); }
+  sohranit("perepisano-" + p.id, spisok);
+  narisuy();
 });
 
 narisuy();
