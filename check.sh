@@ -214,6 +214,88 @@ fi
 note "предикат 3 (телефон, раздел «Тест») машиной не проверяется - смотри глазами"
 note "ЗЕЛЁНОЕ здесь не значит, что страница открывается: проверка читает текст файла"
 
+# ======================================================================
+section "Задание 5"
+# ======================================================================
+
+# ПРОВЕРКА РАЗБИТА НА ГРУППЫ «Текст», «Вид», «Ссылки и файлы», у каждой свой
+# итог. Итог группы - сколько строк НЕТ добавилось внутри неё.
+GROUP_START=0
+group() { echo; echo "  · $1"; GROUP_START=$FAIL; }
+group_end() {
+  if [ "$FAIL" -eq "$GROUP_START" ]; then
+    printf '    итог группы: %s\n' "$(g 'ЗЕЛЁНОЕ')"
+  else
+    printf '    итог группы: %s (НЕТ: %s)\n' "$(r 'КРАСНОЕ')" "$((FAIL-GROUP_START))"
+  fi
+}
+
+group "Текст"
+
+# 5.1 У каждого вопроса ровно 4 варианта, номер правильного от 0 до 3.
+# Строка вариантов начинается ровно с 8 пробелов и «varianty: [», как у
+# всех 14 вопросов. Варианты считаем как строки в кавычках между [ и ].
+PLOHIE=$(awk '
+  /^        varianty: \[/ {
+    n++
+    s = $0; sub(/.*varianty: \[/, "", s); sub(/\].*/, "", s)
+    k = gsub(/"[^"]*"/, "", s)
+    p = $0
+    if (p ~ /pravilnyi: [0-9]+/) { sub(/.*pravilnyi: /, "", p); sub(/[^0-9].*/, "", p) } else p = -1
+    if (k != 4)                   printf " вопрос %d: вариантов %d;", n, k
+    if (p < 0 || p > 3)           printf " вопрос %d: pravilnyi не от 0 до 3;", n
+  }
+' "$PAGE" 2>/dev/null)
+VARIANTOV_STROK=$(grep -cE '^        varianty: \[' "$PAGE" || true)
+if [ -z "$PLOHIE" ] && [ "$VARIANTOV_STROK" -eq "$VOPROSOV" ] && [ "$VOPROSOV" -gt 0 ]; then
+  ok "у каждого вопроса 4 варианта, правильный от 0 до 3 ($VARIANTOV_STROK из $VOPROSOV)"
+elif [ -n "$PLOHIE" ]; then
+  bad "варианты не в порядке:${PLOHIE%;}" "у вопроса должно быть 4 варианта и pravilnyi от 0 до 3"
+else
+  bad "строк с вариантами $VARIANTOV_STROK, а вопросов $VOPROSOV" "у каждого вопроса нужна строка varianty"
+fi
+
+# 5.2 Новая функция - 9-я тема «Вероятность и статистика». Эту строку
+# написали ДО темы, и она была красной: так видно, что проверка не врёт.
+NOVAYA="Вероятность и статистика"
+NOVAYA_STAT=$(awk -v name="$NOVAYA" '
+  /^        nazvanie: "/   { t = $0; sub(/.*nazvanie: "/, "", t); sub(/".*/, "", t); mode = "" }
+  /^        formuly: \[/   { mode = "f"; next }
+  /^        kakReshat: \[/ { mode = "k"; next }
+  /^        \]/            { mode = ""; next }
+  t == name && mode == "f" && /^          \{/ { f++ }
+  t == name && mode == "k" && /^          "/  { k++ }
+  t == name { est = 1 }
+  END { printf "%d %d %d", est, f, k }
+' "$PAGE" 2>/dev/null)
+read -r N_EST N_F N_K <<< "${NOVAYA_STAT:-0 0 0}"
+if [ "$TEM" -ge 9 ] && [ "$N_EST" -eq 1 ] && [ "$N_F" -ge 4 ] && [ "$N_K" -ge 3 ]; then
+  ok "тем: $TEM (нужно минимум 9), «$NOVAYA»: формул $N_F, шагов «Как решать» $N_K"
+else
+  bad "тем: $TEM из 9; «$NOVAYA»: $( [ "$N_EST" -eq 1 ] && echo "формул $N_F из 4, шагов $N_K из 3" || echo "темы нет")" \
+      "добавь тему «$NOVAYA» в «Формулы и правила»: минимум 4 формулы и 3 шага"
+fi
+group_end
+
+group "Вид"
+
+# 5.3 Сайт подстроен под телефон: есть meta viewport и правило для узкого
+# экрана. ЧЕГО НЕ ВИДИТ: что на телефоне правда ничего не уезжает - это
+# смотришь глазами.
+NET_VIDA=""
+grep -qF '<meta name="viewport" content="width=device-width' "$PAGE" || NET_VIDA="$NET_VIDA meta viewport;"
+grep -qF '@media (max-width: 760px)' "$PAGE"                        || NET_VIDA="$NET_VIDA @media (max-width: 760px);"
+if [ -z "$NET_VIDA" ]; then
+  ok "есть meta viewport и правило @media (max-width: 760px) для телефона"
+else
+  bad "нет:${NET_VIDA%;}" "верни строку в <head> или в стили страницы"
+fi
+group_end
+
+group "Ссылки и файлы"
+note "проверок пока нет - в задании 5 выбраны группы «Текст» и «Вид»"
+group_end
+
 echo
 echo "  ----------------------------------------------"
 if [ "$FAIL" -eq 0 ]; then
