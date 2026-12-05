@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Сдача · kmelleon · AI Bootcamp</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --card: #ffffff; --ink: #1d232b; --dim: #5b6573;
+    --line: #dde1e6; --accent: #2457c5; --ok: #1d7a3e; --bad: #b3261e;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: var(--bg); color: var(--ink);
+    font: 18px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    overflow: hidden;
+  }
+
+  /* Слайд занимает весь экран; длинный слайд листается вниз, но не вбок */
+  .slide {
+    display: none; position: absolute; inset: 0 0 64px 0;
+    overflow-y: auto; overflow-x: hidden; padding: 32px 20px;
+  }
+  .slide.active { display: block; }
+  .inner { max-width: 820px; margin: 0 auto; overflow-wrap: anywhere; }
+
+  h1 { font-size: clamp(1.8rem, 6vw, 3rem); line-height: 1.15; margin: 0 0 .4em; }
+  h2 { font-size: clamp(1.4rem, 4.5vw, 2rem); line-height: 1.2; margin: 0 0 .6em; }
+  p, li { margin: 0 0 .6em; }
+  a { color: var(--accent); }
+  .dim { color: var(--dim); }
+  .small { font-size: .85em; }
+  .istochnik { font-size: .85em; color: var(--dim); border-top: 1px solid var(--line); padding-top: .6em; margin-top: 1.2em; }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin: 0 0 14px; }
+  .bolshaya { display: block; font-size: 1.15em; padding: 14px 16px; margin: 0 0 12px;
+              background: var(--card); border: 1px solid var(--line); border-radius: 10px; text-decoration: none; }
+  .bolshaya span { display: block; font-size: .8em; color: var(--dim); }
+
+  ol.put { padding-left: 1.6em; }
+  ol.put li b { white-space: nowrap; }
+
+  pre {
+    background: #11161d; color: #e6e9ee; border-radius: 8px; padding: 12px 14px; margin: 0 0 12px;
+    font: 14px/1.45 ui-monospace, Menlo, Consolas, monospace;
+    white-space: pre-wrap; overflow-wrap: anywhere;
+  }
+  .net { color: #ff8a80; } .da { color: #8be28b; }
+
+  .stroki { list-style: none; padding: 0; }
+  .stroki li { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; margin: 0 0 10px; }
+  .stroki .vopros { display: block; font-size: .8em; color: var(--dim); }
+
+  /* Нижняя панель: кнопки для пальца и номер слайда */
+  .panel {
+    position: fixed; left: 0; right: 0; bottom: 0; height: 64px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 8px 16px; background: var(--card); border-top: 1px solid var(--line);
+  }
+  .panel button {
+    min-width: 64px; min-height: 44px; font-size: 1.3rem; border-radius: 10px;
+    border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer;
+  }
+  .panel button:disabled { opacity: .35; cursor: default; }
+  #nomer { color: var(--dim); }
+
+  @media (max-width: 600px) {
+    body { font-size: 16px; }
+    .slide { padding: 20px 14px; }
+    pre { font-size: 12.5px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 1 · Титул -->
+<section class="slide">
+  <div class="inner">
+    <p class="dim">AI Bootcamp · сдача · занятие 8</p>
+    <h1>Сайт подготовки к НМТ по математике</h1>
+    <p>Автор: <b>kmelleon</b></p>
+    <p>Восемь недель, девять заданий. В каждом: задание с предикатами → работа ИИ → проверка → запись.</p>
+    <p class="dim small">Листать: стрелки ← →, кнопки внизу или пальцем вбок.</p>
+  </div>
+</section>
+
+<!-- 2 · Ссылки -->
+<section class="slide">
+  <div class="inner">
+    <h2>Где посмотреть</h2>
+    <a class="bolshaya" href="https://m-kolyada.github.io/idk/">Сайт<span>https://m-kolyada.github.io/idk/</span></a>
+    <a class="bolshaya" href="https://github.com/m-kolyada/idk">Репозиторий<span>https://github.com/m-kolyada/idk</span></a>
+    <p class="dim small">Сайт публикуется через GitHub Actions только после зелёного <code>./check.sh</code> (задание 5).</p>
+  </div>
+</section>
+
+<!-- 3 · Путь -->
+<section class="slide">
+  <div class="inner">
+    <h2>Путь: девять заданий</h2>
+    <ol class="put">
+      <li>Сайт подготовки к НМТ по математике: формулы и тест.</li>
+      <li>Проверить, что сайт делает то, ради чего он нужен; своя команда и скил <code>/zadanie</code>.</li>
+      <li>Формулы как в тетради, навигация сбоку, больше интерактива.</li>
+      <li>Своя проверка <code>check.sh</code> — и сломать сайт нарочно.</li>
+      <li>Проверка и публикация вместе: красное не публикуется.</li>
+      <li>Задание напарнику: проверить занятия 1–4.</li>
+      <li>Первая тема английского.</li>
+      <li>Проверка, которая ловит то, что раньше проходило мимо.</li>
+      <li>Эта дека.</li>
+    </ol>
+    <p class="istochnik">Источник: «Хочу» из <code>zadanie-1.md</code> … <code>zadanie-9.md</code>, коротко.</p>
+  </div>
+</section>
+
+<!-- 4 · Одно задание целиком -->
+<section class="slide">
+  <div class="inner">
+    <h2>Задание 3 целиком</h2>
+    <div class="card">
+      <p><b>Хочу:</b> База сайта +- выкглядит неплохо, но моя главная претензия к формулам, они записаны НЕЧИТАБЕЛЬНО, они отображаются как набор на клавиуатре (a+b=c) -- так не удобно записывать в тетрадь человеку. Хотелось бы чтоб они были визуально приятными для записи в тетрадь, чтоб я как человек мог их просто переписать, а не гадать как она выглядит в записи. Так что я хотел бы поменять запись формул чтоб они выглядили формально для человека (то есть как в записи).</p>
+      <p><b>Предикаты:</b></p>
+      <ol>
+        <li>Все "машинная запись" будет изменена в вкладке математика на удобную "тетрадь запись".</li>
+        <li>Измени кнопки из верха и сделай навигацию, по бокам очень пусто</li>
+        <li>Добавь больше интерактива и взаоимодействия с сайтом сделай по своему я посмотрю.</li>
+      </ol>
+    </div>
+    <p class="dim small">Текст как есть, без правок. Итог: по всем трём — ДА, после одного возврата.</p>
+    <p class="istochnik">Источник: <code>zadanie-3.md</code>, итог — <code>zapis-3.md</code>.</p>
+  </div>
+</section>
+
+<!-- 5 · Возврат -->
+<section class="slide">
+  <div class="inner">
+    <h2>Возврат по предикату 3</h2>
+    <div class="card">
+      <p><b>Что не так в первой попытке:</b> ИИ добавил интерактив, но две функции мне для подготовки не нужны: колонка «Мои записи» и счётчик «Переписано в тетрадь» сверху страницы. Работу в таком виде не принял.</p>
+      <p><b>Что я написал ИИ:</b> «Ты сделал все как следует, но пару моментов будут мне не особо нужны, убери вкладку "МОИ записи" и убери сверху вкладку "Переписано в тетрадь". Но при этом оставь функцию "проверь память"».</p>
+      <p><b>Что исправлено:</b> убраны «Мои записи» и верхний счётчик; «Проверь память», «Тест по теме» и галочки остались. Руками в коде я ничего не правил.</p>
+      <p><b>Итог:</b> принято после исправления.</p>
+    </div>
+    <p class="istochnik">Источник: <code>zapis-3.md</code>, раздел «Возврат».</p>
+  </div>
+</section>
+
+<!-- 6 · Проверка поймала поломку -->
+<section class="slide">
+  <div class="inner">
+    <h2>Проверка поймала поломку</h2>
+    <p>Сломал сам: в теме «Линейные и квадратные уравнения» у формулы 3 стёр объяснение <code>slovami</code>.</p>
+    <p class="small dim">Сломано, <code>./check.sh</code>, секция «Задание 4»:</p>
+<pre><span class="net">[ НЕТ ] формулы не в порядке: «Линейные и квадратные уравнения», формула 3: нет объяснения словами</span>
+      -> верни формулы, их запись или объяснение в блок formuly этой темы
+<span class="net">КРАСНОЕ  - строк со словом НЕТ: 1</span></pre>
+    <p class="small dim">После починки, та же секция:</p>
+<pre><span class="da">[ ДА  ] у каждой темы минимум 4 формулы, у каждой есть запись и объяснение (тем: 8)</span>
+<span class="da">ЗЕЛЁНОЕ</span></pre>
+    <p>Красная строка назвала именно ту формулу, которую я сломал.</p>
+    <p class="istochnik">Источник: <code>zapis-4.md</code>, «Красное и зелёное: строки вывода».</p>
+  </div>
+</section>
+
+<!-- 7 · Пять строк -->
+<section class="slide">
+  <div class="inner">
+    <h2>Как устроена моя работа</h2>
+    <ol class="stroki">
+      <li><span class="vopros">С чего начинается каждое изменение?</span>С идеи.</li>
+      <li><span class="vopros">Кто решает, что делать?</span>Я, то есть, пользователь ИИ.</li>
+      <li><span class="vopros">Что делает ИИ?</span>Исполняет, проверяет, обьясняет и помогает.</li>
+      <li><span class="vopros">Как проверяю результат?</span>На практике, автоматизировано, и с помощью ии.</li>
+      <li><span class="vopros">Что на выходе?</span>Задание, запись и зелёная проверка — всё в истории на GitHub.</li>
+    </ol>
+    <p class="dim small">Строки — мои, вопросы — подсказка к ним. kmelleon.</p>
+  </div>
+</section>
+
+<nav class="panel">
+  <button id="nazad" aria-label="Предыдущий слайд">←</button>
+  <span id="nomer"></span>
+  <button id="vpered" aria-label="Следующий слайд">→</button>
+</nav>
+
+<script>
+  const slaidy = document.querySelectorAll(".slide");
+  let tekushchiy = 0;
+
+  function pokazat(n) {
+    tekushchiy = Math.max(0, Math.min(slaidy.length - 1, n));
+    slaidy.forEach(function (s, i) { s.classList.toggle("active", i === tekushchiy); });
+    slaidy[tekushchiy].scrollTop = 0;
+    document.getElementById("nomer").textContent = (tekushchiy + 1) + " / " + slaidy.length;
+    document.getElementById("nazad").disabled = tekushchiy === 0;
+    document.getElementById("vpered").disabled = tekushchiy === slaidy.length - 1;
+  }
+
+  document.getElementById("nazad").onclick = function () { pokazat(tekushchiy - 1); };
+  document.getElementById("vpered").onclick = function () { pokazat(tekushchiy + 1); };
+
+  // Стрелки на клавиатуре
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ") { pokazat(tekushchiy + 1); }
+    if (e.key === "ArrowLeft" || e.key === "PageUp") { pokazat(tekushchiy - 1); }
+  });
+
+  // Пальцем: провёл вбок больше чем на 50 пикселей — следующий или предыдущий слайд
+  let startX = null, startY = null;
+  document.addEventListener("touchstart", function (e) {
+    startX = e.touches[0].clientX; startY = e.touches[0].clientY;
+  }, { passive: true });
+  document.addEventListener("touchend", function (e) {
+    if (startX === null) { return; }
+    const dx = e.changedTouches[0].clientX - startX;
+    const dy = e.changedTouches[0].clientY - startY;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) { pokazat(tekushchiy + (dx < 0 ? 1 : -1)); }
+    startX = null;
+  }, { passive: true });
+
+  pokazat(0);
+</script>
+</body>
+</html>
