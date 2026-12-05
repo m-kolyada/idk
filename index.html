@@ -352,7 +352,53 @@ const PREDMETY = [
 
   /* Заготовки на будущее. Когда дойдёт очередь — наполняй "temy" и "test"
      в том же формате, что у математики. Больше ничего менять не надо. */
-  { id: "angliyskiy", nazvanie: "Английский", temy: [], test: [] },
+  {
+    id: "angliyskiy",
+    nazvanie: "Английский",
+    temy: [
+      {
+        nazvanie: "Времена Present Simple / Continuous",
+        formuly: [
+          { znak: "I / you / we / they + V\nhe / she / it + V-s", slovami: "Present Simple — то, что бывает регулярно или всегда. Пример: She works in a bank." },
+          { znak: "do / does + not + V\nDo / Does … + V?", slovami: "Отрицание и вопрос в Present Simple — через do / does, и тогда -s у глагола пропадает. Пример: He doesn't like tea. Does he like tea?" },
+          { znak: "am / is / are + V-ing", slovami: "Present Continuous — то, что происходит прямо сейчас. Пример: I am reading a book now." },
+          { znak: "usually, every day →\n  Present Simple\nnow, at the moment →\n  Present Continuous", slovami: "Слова-подсказки показывают время. Пример: I usually walk to school, but today I am taking a bus." },
+          { znak: "know, like, want, need\n  → без -ing", slovami: "Глаголы состояния не ставят в Continuous, даже если речь о «сейчас». Пример: I know the answer (не I am knowing)." }
+        ],
+        kakReshat: [
+          "Найди в предложении слово-подсказку: every day, usually — Simple; now, Look!, at the moment — Continuous.",
+          "Для Simple посмотри на подлежащее: he, she, it или одно лицо — добавь глаголу -s.",
+          "Для Continuous выбери am, is или are по подлежащему и добавь глаголу -ing.",
+          "Если глагол состояния (know, like, want, need) — оставь Simple, даже когда речь о «сейчас»."
+        ]
+      }
+    ],
+    test: [
+      { tema: "Времена Present Simple / Continuous", vopros: "She ___ to school every day.",
+        varianty: ["goes", "go", "is going", "going"], pravilnyi: 0,
+        razbor: "Every day — регулярное действие, значит Present Simple. Подлежащее she, поэтому глагол с -s: goes." },
+
+      { tema: "Времена Present Simple / Continuous", vopros: "Look! The children ___ in the garden.",
+        varianty: ["play", "plays", "are playing", "is playing"], pravilnyi: 2,
+        razbor: "Look! — действие видно прямо сейчас, значит Present Continuous. Children — много, поэтому are: are playing." },
+
+      { tema: "Времена Present Simple / Continuous", vopros: "___ your brother speak English?",
+        varianty: ["Do", "Does", "Is", "Are"], pravilnyi: 1,
+        razbor: "Вопрос в Present Simple строится через do / does. Your brother — это he, поэтому Does, а глагол speak без -s." },
+
+      { tema: "Времена Present Simple / Continuous", vopros: "I ___ the answer now.",
+        varianty: ["know", "am knowing", "knows", "is knowing"], pravilnyi: 0,
+        razbor: "Know — глагол состояния, в Continuous его не ставят даже со словом now. Подлежащее I, поэтому просто know." },
+
+      { tema: "Времена Present Simple / Continuous", vopros: "He ___ TV at the moment.",
+        varianty: ["watches", "is watching", "watch", "are watching"], pravilnyi: 1,
+        razbor: "At the moment — прямо сейчас, значит Present Continuous. Подлежащее he, поэтому is: is watching." },
+
+      { tema: "Времена Present Simple / Continuous", vopros: "They ___ drink coffee in the morning.",
+        varianty: ["don't", "doesn't", "aren't", "isn't"], pravilnyi: 0,
+        razbor: "Отрицание в Present Simple — do / does + not. Подлежащее they, поэтому don't. Aren't и isn't — для Continuous и to be." }
+    ]
+  },
   { id: "ukrainskiy", nazvanie: "Украинский язык", temy: [], test: [] },
   { id: "istoriya",   nazvanie: "История Украины", temy: [], test: [] }
 
